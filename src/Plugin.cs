@@ -3,12 +3,13 @@ using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using HarmonyLib;
 using SoD_UIExpansionLibrary;
+using System.IO;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace NoHappyIdle
 {
-    [BepInPlugin("vision009crash.nohappyidle", "No Happy Idle", "1.0.0")]
+    [BepInPlugin("vision009crash.nohappyidle", "No Happy Idle", "1.0.1")]
     [BepInDependency("com.H8PPY.SoDUIExpansionLibrary", BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
@@ -30,8 +31,16 @@ namespace NoHappyIdle
         // picks up edits to the config file when you switch back to the game
         void OnApplicationFocus(bool focused)
         {
-            if (focused)
+            if (!focused)
+                return;
+            try
+            {
                 Config.Reload();
+            }
+            catch (IOException e)
+            {
+                Logger.LogWarning("Couldn't read the config, keeping the current settings: " + e.Message);
+            }
         }
 
         // separate method, otherwise Awake breaks when the library isn't installed
@@ -61,6 +70,9 @@ namespace NoHappyIdle
 
         static void Finalizer(AIBehavior_Idle __instance, (string[] happy, string[] sad) __state)
         {
+            // empty when another mod's patch failed before ours ran
+            if (__state.happy == null)
+                return;
             __instance._FiredUpIdleAnims = __state.happy;
             __instance._SadIdleAnims = __state.sad;
         }
@@ -69,13 +81,17 @@ namespace NoHappyIdle
     [HarmonyPatch(typeof(AIBehavior_PetIdle), "GotoNextIdleState")]
     static class SleepPatch
     {
-        static void Prefix(AIBehavior_PetIdle __instance, out bool __state)
+        static void Prefix(AIBehavior_PetIdle __instance, out bool? __state)
         {
             __state = __instance._AllowGoToSleep;
             if (Plugin.DisableSleep.Value)
                 __instance._AllowGoToSleep = false;
         }
 
-        static void Finalizer(AIBehavior_PetIdle __instance, bool __state) => __instance._AllowGoToSleep = __state;
+        static void Finalizer(AIBehavior_PetIdle __instance, bool? __state)
+        {
+            if (__state.HasValue)
+                __instance._AllowGoToSleep = __state.Value;
+        }
     }
 }

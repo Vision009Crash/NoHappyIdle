@@ -6,7 +6,7 @@ You can also turn off the sad animation and stop your dragon from falling asleep
 
 ## Install
 
-Get [BepInEx 5](https://github.com/BepInEx/BepInEx/releases), then put `NoHappyIdle.dll` in `BepInEx/plugins`.
+Put `NoHappyIdle.dll` in `BepInEx/plugins`.
 
 ## Settings
 
@@ -16,4 +16,6 @@ Get [BepInEx 5](https://github.com/BepInEx/BepInEx/releases), then put `NoHappyI
 | DisableSadIdle | false | No sad animation |
 | DisableIdleSleep | false | Your dragon sits instead of falling asleep (you can still put it to bed) |
 
-With [UIExpansionLibrary](https://github.com/H8PPY/SoDUIExpansionLibrary) installed you can change these in game, in Settings > Mods. If you don't have it, edit the config file in `BepInEx/config` and switch back to the game, no restart needed.
+With [UIExpansionLibrary](https://github.com/H8PPY/SoDUIExpansionLibrary) installed you can change these in game, in Settings > Mods. If you don't have it, edit `BepInEx/config/vision009crash.nohappyidle.cfg` and switch back to the game, no restart needed.
+
+The mod only changes animations on your side.

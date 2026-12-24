@@ -3,14 +3,16 @@
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>latest</LangVersion>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <DebugType>none</DebugType>
-    <GamePath>C:\School of Dragons 1</GamePath>
+    <GamePath Condition="'$(GamePath)' == ''">C:\School of Dragons</GamePath>
+    <DeployToGame Condition="'$(DeployToGame)' == ''">false</DeployToGame>
     <Managed>$(GamePath)\DOMain_Data\Managed</Managed>
     <Plugins>$(GamePath)\BepInEx\plugins</Plugins>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="$(GamePath)\BepInEx\core\BepInEx.dll" Private="false" />
     <Reference Include="$(GamePath)\BepInEx\core\0Harmony.dll" Private="false" />
     <Reference Include="$(Managed)\Assembly-CSharp.dll" Private="false" />
@@ -19,8 +21,7 @@
     <Reference Include="$(Plugins)\SoD-UIExpansionLibrary.dll" Private="false" />
   </ItemGroup>
 
-  <!-- copy the DLL to the game after building -->
-  <Target Name="Deploy" AfterTargets="Build">
+  <Target Name="Deploy" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true'">
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(Plugins)" />
   </Target>
 
